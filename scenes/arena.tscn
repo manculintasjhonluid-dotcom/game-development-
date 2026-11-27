@@ -1,0 +1,213 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/villain.tscn" id="villain"]
+[ext_resource type="PackedScene" path="res://scenes/npc_green.tscn" id="npc_green"]
+[ext_resource type="PackedScene" path="res://scenes/npc_blue.tscn" id="npc_blue"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_box.tscn" id="dialogue"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/arena_bg.png" id="bg"]
+[ext_resource type="Script" path="res://scripts/flicker.gd" id="flicker"]
+[ext_resource type="Script" path="res://scripts/sfx.gd" id="sfx_script"]
+[ext_resource type="Script" path="res://scripts/camera_shake.gd" id="cam_script"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="coin"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://scenes/villain_fast.tscn" id="v_fast"]
+[ext_resource type="PackedScene" path="res://scenes/villain_brute.tscn" id="v_brute"]
+[ext_resource type="PackedScene" path="res://scenes/villain_boss.tscn" id="v_boss"]
+
+[sub_resource type="RectangleShape2D" id="shape_floor"]
+size = Vector2(1152, 96)
+
+[sub_resource type="RectangleShape2D" id="shape_wall"]
+size = Vector2(40, 900)
+
+[sub_resource type="Gradient" id="grad_glow"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.72, 0.3, 0.55, 1, 0.5, 0.15, 0.18, 1, 0.4, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="tex_glow"]
+gradient = SubResource("grad_glow")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="mat_add"]
+blend_mode = 1
+
+[node name="Arena" type="Node2D"]
+script = ExtResource("script")
+scene_normal = ExtResource("villain")
+scene_fast = ExtResource("v_fast")
+scene_brute = ExtResource("v_brute")
+scene_boss = ExtResource("v_boss")
+coin_scene = ExtResource("coin")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+script = ExtResource("cam_script")
+
+[node name="BackgroundArt" type="Sprite2D" parent="."]
+z_index = -10
+texture = ExtResource("bg")
+centered = false
+
+[node name="LanternGlow1" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("mat_add")
+position = Vector2(535, 250)
+scale = Vector2(2.6, 2.6)
+texture = SubResource("tex_glow")
+script = ExtResource("flicker")
+base_alpha = 0.75
+
+[node name="LanternGlow2" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("mat_add")
+position = Vector2(899, 238)
+scale = Vector2(2.4, 2.4)
+texture = SubResource("tex_glow")
+script = ExtResource("flicker")
+base_alpha = 0.7
+
+[node name="FloorGlow" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("mat_add")
+position = Vector2(620, 575)
+scale = Vector2(3.4, 0.55)
+texture = SubResource("tex_glow")
+script = ExtResource("flicker")
+base_alpha = 0.5
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(576, 600)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("shape_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-20, 324)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("shape_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1172, 324)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("shape_wall")
+
+[node name="SpawnLeft" type="Marker2D" parent="."]
+position = Vector2(150, 540)
+
+[node name="SpawnRight" type="Marker2D" parent="."]
+position = Vector2(1002, 540)
+
+[node name="NpcCheer" parent="." instance=ExtResource("npc_green")]
+position = Vector2(150, 560)
+
+[node name="NpcHealer" parent="." instance=ExtResource("npc_blue")]
+position = Vector2(1000, 560)
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(576, 540)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PlayerBar" type="ProgressBar" parent="HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 46.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="PlayerLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 48.0
+offset_right = 320.0
+offset_bottom = 74.0
+text = "Arguz"
+
+[node name="WaveLabel" type="Label" parent="HUD"]
+offset_left = 376.0
+offset_top = 16.0
+offset_right = 776.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+text = "Wave 1"
+
+[node name="EnemyLabel" type="Label" parent="HUD"]
+offset_left = 832.0
+offset_top = 20.0
+offset_right = 1132.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+text = "Enemies left: 0"
+
+[node name="MessageLabel" type="Label" parent="HUD"]
+offset_left = 176.0
+offset_top = 170.0
+offset_right = 976.0
+offset_bottom = 350.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HintLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 618.0
+offset_right = 1132.0
+offset_bottom = 644.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "A / D: move    Shift: run    Space: jump    J: quick swing    K: heavy slam    L: dash    Esc: pause"
+
+[node name="Dialogue" parent="HUD" instance=ExtResource("dialogue")]
+
+[node name="CoinLabel" type="Label" parent="HUD"]
+offset_left = 832.0
+offset_top = 50.0
+offset_right = 1132.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+text = "Coins: 0"
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("sfx_script")
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+
+[node name="DashBar" type="ProgressBar" parent="HUD"]
+offset_left = 20.0
+offset_top = 78.0
+offset_right = 200.0
+offset_bottom = 90.0
+value = 100.0
+show_percentage = false
+
+[node name="DashLabel" type="Label" parent="HUD"]
+offset_left = 208.0
+offset_top = 72.0
+offset_right = 330.0
+offset_bottom = 98.0
+theme_override_font_sizes/font_size = 16
+text = "Dash (L)"

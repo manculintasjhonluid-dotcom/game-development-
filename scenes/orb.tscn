@@ -1,0 +1,39 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/orb.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/processed/orb.png" id="tex"]
+
+[sub_resource type="CircleShape2D" id="shape_o"]
+radius = 20.0
+
+[sub_resource type="Gradient" id="grad_o"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.8, 0.4, 1, 0.6, 0.6, 0.2, 0.9, 0.2, 0.5, 0.1, 0.8, 0)
+
+[sub_resource type="GradientTexture2D" id="tex_o"]
+gradient = SubResource("grad_o")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="mat_add"]
+blend_mode = 1
+
+[node name="OrbProjectile" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("script")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("mat_add")
+scale = Vector2(0.6, 0.6)
+texture = SubResource("tex_o")
+
+[node name="Orb" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape_o")
